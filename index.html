@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca CEP por Endereço | ViaCEP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 20px;
+        }
+
+        .subtitle i {
+            color: #667eea;
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        label i {
+            color: #667eea;
+            margin-right: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+            background-color: #fafafa;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            outline: none;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecf2 100%);
+            border-radius: 16px;
+            padding: 25px;
+            display: none;
+            border-left: 6px solid #667eea;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-card h3 i {
+            color: #667eea;
+            font-style: normal;
+            font-size: 1.5rem;
+        }
+
+        .cep-display {
+            background-color: white;
+            border-radius: 30px;
+            padding: 20px;
+            text-align: center;
+            border: 2px dashed #667eea;
+        }
+
+        .cep-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #333;
+            letter-spacing: 4px;
+            font-family: 'Courier New', monospace;
+            word-break: break-word;
+        }
+
+        .cep-label {
+            color: #667eea;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .address-details {
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            color: #555;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .address-details span {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .error-message {
+            margin-top: 20px;
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 500;
+            border-left: 6px solid #c33;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .loading .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-note {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 15px;
+            text-align: center;
+            background: #f9f9f9;
+            padding: 8px;
+            border-radius: 30px;
+        }
+
+        .info-note a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .info-note a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📮 Busca CEP por Endereço</h1>
+        <div class="subtitle">
+            <i>Preencha o endereço completo com rua/avenida, cidade e estado</i>
+        </div>
+
+        <!-- Formulário de endereço -->
+        <div class="form-group">
+            <label for="logradouro"><i>🛣️</i> Logradouro (rua/avenida)</label>
+            <input type="text" id="logradouro" placeholder="Ex: Avenida Paulista, Rua das Flores ..." autocomplete="off">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="cidade"><i>🏙️</i> Cidade</label>
+                <input type="text" id="cidade" placeholder="Ex: São Paulo" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="estado"><i>🗺️</i> Estado (UF)</label>
+                <input type="text" id="estado" placeholder="Ex: SP, RJ, MG ..." maxlength="2" autocomplete="off">
+            </div>
+        </div>
+
+        <button id="btnBuscar"><span>🔍</span> Buscar CEP</button>
+
+        <!-- Área de carregamento -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Consultando ViaCEP...</div>
+        </div>
+
+        <!-- Área de erro -->
+        <div class="error-message" id="errorMessage">
+            ⚠️ Nenhum CEP encontrado para o endereço informado. Verifique os dados.
+        </div>
+
+        <!-- Resultado da busca -->
+        <div class="result-card" id="resultCard">
+            <h3>
+                <i>📌</i> CEP encontrado
+            </h3>
+            <div class="cep-display">
+                <div class="cep-number" id="cepValue">00000-000</div>
+                <div class="cep-label">CEP</div>
+            </div>
+            <div class="address-details" id="addressDetails">
+                <p><span>Logradouro:</span> <span id="detailLogradouro"></span></p>
+                <p><span>Complemento:</span> <span id="detailComplemento"></span></p>
+                <p><span>Bairro:</span> <span id="detailBairro"></span></p>
+                <p><span>Cidade/UF:</span> <span id="detailCidadeUf"></span></p>
+            </div>
+        </div>
+
+        <div class="info-note">
+            🔍 Utiliza a API gratuita <a href="https://viacep.com.br" target="_blank">ViaCEP</a> · Busca por endereço (UF, cidade e logradouro)
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Elementos do DOM
+            const logradouroInput = document.getElementById('logradouro');
+            const cidadeInput = document.getElementById('cidade');
+            const estadoInput = document.getElementById('estado');
+            const btnBuscar = document.getElementById('btnBuscar');
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('errorMessage');
+            const resultCard = document.getElementById('resultCard');
+
+            // Campos de detalhe do resultado
+            const cepValueSpan = document.getElementById('cepValue');
+            const detailLogradouro = document.getElementById('detailLogradouro');
+            const detailComplemento = document.getElementById('detailComplemento');
+            const detailBairro = document.getElementById('detailBairro');
+            const detailCidadeUf = document.getElementById('detailCidadeUf');
+
+            // Estado para controle de requisição
+            let requestInProgress = false;
+
+            // Validação simples de UF (2 letras)
+            function validarUF(uf) {
+                return /^[A-Za-z]{2}$/.test(uf);
+            }
+
+            // Limpa espaços extras e valida campos obrigatórios
+            function validarCampos() {
+                const logradouro = logradouroInput.value.trim();
+                const cidade = cidadeInput.value.trim();
+                const estado = estadoInput.value.trim().toUpperCase();
+
+                if (!logradouro) {
+                    alert('Por favor, preencha o logradouro (rua/avenida).');
+                    logradouroInput.focus();
+                    return null;
+                }
+                if (!cidade) {
+                    alert('Por favor, preencha a cidade.');
+                    cidadeInput.focus();
+                    return null;
+                }
+                if (!estado) {
+                    alert('Por favor, preencha o estado (UF).');
+                    estadoInput.focus();
+                    return null;
+                }
+                if (!validarUF(estado)) {
+                    alert('Estado (UF) deve conter exatamente 2 letras. Ex: SP, RJ, MG.');
+                    estadoInput.focus();
+                    return null;
+                }
+                return { logradouro, cidade, estado };
+            }
+
+            // Formata CEP com hífen (caso venha sem)
+            function formatarCep(cep) {
+                if (!cep) return '';
+                const cepLimpo = cep.replace(/\D/g, '');
+                if (cepLimpo.length === 8) {
+                    return cepLimpo.slice(0, 5) + '-' + cepLimpo.slice(5);
+                }
+                return cep; // retorna como veio se não for 8 dígitos
+            }
+
+            // Exibe os resultados na interface
+            function exibirResultado(enderecos) {
+                // A API ViaCEP retorna um array de endereços quando busca por UF/cidade/logradouro
+                if (!enderecos || enderecos.length === 0) {
+                    throw new Error('Nenhum CEP encontrado');
+                }
+
+                // Pega o primeiro resultado (mais relevante)
+                const primeiro = enderecos[0];
+
+                // Preenche o card
+                cepValueSpan.textContent = formatarCep(primeiro.cep) || '---';
+                detailLogradouro.textContent = primeiro.logradouro || '---';
+                detailComplemento.textContent = primeiro.complemento || '(não informado)';
+                detailBairro.textContent = primeiro.bairro || '---';
+                detailCidadeUf.textContent = (primeiro.localidade || primeiro.cidade || '') + '/' + (primeiro.uf || '');
+
+                // Mostra o card e esconde erro
+                resultCard.style.display = 'block';
+                errorDiv.style.display = 'none';
+            }
+
+            // Limpa resultados anteriores e esconde cards
+            function limparResultados() {
+                resultCard.style.display = 'none';
+                errorDiv.style.display = 'none';
+            }
+
+            // Função principal de busca
+            async function buscarCep() {
+                // Valida campos e obtém dados
+                const dados = validarCampos();
+                if (!dados) return;
+
+                // Previne múltiplas requisições simultâneas
+                if (requestInProgress) return;
+
+                const { logradouro, cidade, estado } = dados;
+
+                // Limpa resultados anteriores e mostra loading
+                limparResultados();
+                loadingDiv.style.display = 'block';
+                btnBuscar.disabled = true;
+                requestInProgress = true;
+
+                try {
+                    // Monta URL da API ViaCEP no formato: /uf/cidade/logradouro.json
+                    // É importante codificar os parâmetros para evitar caracteres especiais quebrados
+                    const ufParam = encodeURIComponent(estado);
+                    const cidadeParam = encodeURIComponent(cidade);
+                    const logradouroParam = encodeURIComponent(logradouro);
+
+                    const url = `https://viacep.com.br/ws/${ufParam}/${cidadeParam}/${logradouroParam}/json/`;
+
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(`Erro HTTP: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    // ViaCEP retorna { erro: true } se não encontrar (em algumas situações) 
+                    // Mas no caso de busca por endereço, retorna array vazio se não achar? 
+                    // Na verdade, quando não encontra, retorna um array vazio []. Vamos tratar ambos.
+                    if (data.erro === true || (Array.isArray(data) && data.length === 0)) {
+                        throw new Error('CEP não localizado');
+                    }
+
+                    // Se for um array de endereços (busca por logradouro)
+                    if (Array.isArray(data)) {
+                        exibirResultado(data);
+                    } 
+                    // Se por acaso for um objeto único (não esperado nesse endpoint, mas tratamos)
+                    else if (typeof data === 'object' && data.cep) {
+                        exibirResultado([data]);
+                    }
+                    else {
+                        throw new Error('Formato de resposta inesperado');
+                    }
+
+                } catch (error) {
+                    console.error('Erro na busca:', error);
+                    // Exibe mensagem de erro personalizada
+                    errorDiv.style.display = 'block';
+                    resultCard.style.display = 'none';
+                } finally {
+                    // Esconde loading, reabilita botão
+                    loadingDiv.style.display = 'none';
+                    btnBuscar.disabled = false;
+                    requestInProgress = false;
+                }
+            }
+
+            // Evento de clique no botão
+            btnBuscar.addEventListener('click', buscarCep);
+
+            // Permitir busca pressionando Enter nos campos
+            const inputs = [logradouroInput, cidadeInput, estadoInput];
+            inputs.forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        buscarCep();
+                    }
+                });
+            });
+
+            // Transforma estado para maiúsculas enquanto digita
+            estadoInput.addEventListener('input', (e) => {
+                e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2);
+            });
+
+            // Pequena melhoria: limpar erro ao começar a digitar novamente
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    errorDiv.style.display = 'none';
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
